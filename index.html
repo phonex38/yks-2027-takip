@@ -3,424 +3,433 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#090d16" />
-  <title>YKS 2027 Sayısal Koçluk</title>
+  <meta name="theme-color" content="#070a10" />
+  <title>YKS 2027 • Odak</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { background:#090d16; color:#e2e8f0; font-family: system-ui, -apple-system, sans-serif; }
-    .card { background:#111827; border:1px solid #1f2937; border-radius:16px; }
-    .pill { font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid #334155; background:#0f172a; }
+    :root {
+      --bg: #070a10;
+      --surface: #0e1420;
+      --surface-2: #141d2e;
+      --border: rgba(148, 163, 184, 0.14);
+      --accent: #38bdf8;
+      --ok: #34d399;
+    }
+    body {
+      background: radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.12), transparent 45%), var(--bg);
+      color: #e2e8f0;
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      letter-spacing: -0.01em;
+    }
+    .panel {
+      background: linear-gradient(180deg, rgba(20, 29, 46, 0.78), rgba(14, 20, 32, 0.92));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      backdrop-filter: blur(12px);
+    }
+    .chip {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+    }
   </style>
 </head>
 <body class="min-h-screen pb-24">
-  <header class="sticky top-0 z-20 bg-[#090d16]/95 backdrop-blur border-b border-slate-800 px-4 py-3 flex items-center justify-between gap-2">
-    <div>
-      <h1 class="font-bold text-base text-white">YKS 2027 Sayısal Koçluk</h1>
-      <p id="countdown" class="text-xs text-sky-400">Yükleniyor...</p>
-    </div>
-    <div class="flex gap-1.5">
-      <button onclick="exportData()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-700">Yedekle</button>
-      <label class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-700 cursor-pointer">
-        Yükle
-        <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
-      </label>
+  <header class="sticky top-0 z-20 bg-[#070a10]/85 backdrop-blur border-b border-slate-800/70 px-4 py-3">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+      <div>
+        <div class="text-[11px] uppercase tracking-wider text-sky-400/90 font-semibold" id="countdown">YKS 2027</div>
+        <div class="text-sm font-semibold text-white">Sayısal Çalışma Alanı</div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="toggleRescue()" id="rescue-btn" class="text-xs px-3 py-1.5 rounded-full border border-amber-400/40 bg-amber-500/10 text-amber-200 font-medium">
+          Kurtarma Modu
+        </button>
+        <button onclick="exportData()" class="text-xs px-2.5 py-1.5 rounded-full border border-slate-700 bg-slate-900 text-slate-300">Yedek</button>
+        <label class="text-xs px-2.5 py-1.5 rounded-full border border-slate-700 bg-slate-900 text-slate-300 cursor-pointer">
+          Al
+          <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+        </label>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
-    <section id="tab-home" class="space-y-3">
-      <div class="card p-4 space-y-2">
-        <div class="flex items-center justify-between">
-          <h2 class="font-semibold text-sm text-white">Akşam Akışı (Okul 08:00–15:30 • Yemek 18:00)</h2>
-          <span id="daily-pct" class="text-xs text-emerald-400 font-semibold">%0</span>
+  <main class="max-w-xl mx-auto px-4 pt-4 space-y-4">
+    <section id="rescue-card" class="hidden panel p-5 border-amber-400/40 space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-amber-300">Minimum Kurtarma Modu</span>
+        <button onclick="toggleRescue()" class="text-xs text-slate-400">Kapat</button>
+      </div>
+      <p class="text-sm text-slate-200 leading-relaxed">
+        Bugün ağır plan yok. Zinciri kırmak yerine sadece <strong>15 dakika soru</strong> çöz ve <strong>3 yanlış</strong> notla.
+      </p>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <label class="flex items-center gap-2 bg-slate-950/70 border border-slate-800 rounded-xl p-3 cursor-pointer">
+          <input type="checkbox" id="r-q" onchange="saveRescue()" class="accent-amber-400 w-4 h-4" />
+          <span>15 dk soru tamam</span>
+        </label>
+        <label class="flex items-center gap-2 bg-slate-950/70 border border-slate-800 rounded-xl p-3 cursor-pointer">
+          <input type="checkbox" id="r-e" onchange="saveRescue()" class="accent-amber-400 w-4 h-4" />
+          <span>3 yanlış yazıldı</span>
+        </label>
+      </div>
+    </section>
+
+    <section id="tab-focus" class="space-y-4">
+      <div class="panel p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex gap-1.5 overflow-x-auto pb-0.5" id="focus-subs"></div>
         </div>
-        <p class="text-xs text-slate-400">18:30 sonrası aktif konular kaynak sırasıyla gelir. Süre uzarsa +1 Gün ekle; bitince sonraki konuya geç.</p>
-        <div id="active-queue" class="space-y-2.5 pt-1"></div>
+
+        <div class="space-y-1">
+          <div class="text-xs text-slate-400" id="focus-meta">18:30–19:30 • Gün 1/4</div>
+          <h1 class="text-xl font-bold text-white leading-snug" id="focus-topic">Temel Kavramlar</h1>
+          <p class="text-xs text-slate-400" id="focus-next">Sonraki: Sayı Basamakları</p>
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-950/70 border border-slate-800/90 rounded-2xl px-4 py-3">
+          <div>
+            <div class="text-[11px] text-slate-400">Tek Blok Kronometre</div>
+            <div class="text-2xl font-mono font-semibold text-white" id="clock">00:00</div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="toggleBlock()" id="block-btn" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm">
+              Bloğu Başlat
+            </button>
+            <button onclick="resetBlock()" class="px-3 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm">Sıfırla</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="addDay()" class="py-2.5 rounded-xl border border-slate-700 bg-slate-900/90 text-slate-200 text-sm font-medium">
+            +1 Gün Uzat
+          </button>
+          <button onclick="finishTopic()" class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-semibold">
+            Konu Bitti → Sonraki
+          </button>
+        </div>
       </div>
 
-      <div class="card p-4 space-y-2">
-        <h3 class="font-semibold text-sm text-white">Ek Görevler</h3>
-        <div id="daily-list" class="space-y-2"></div>
+      <div class="panel p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-white">Kısa Not / Soru Hedefi</h2>
+          <span class="text-xs text-slate-400" id="task-summary">0/0</span>
+        </div>
+        <div id="task-list" class="space-y-1.5"></div>
         <div class="flex gap-2 pt-1">
-          <input id="new-task" type="text" placeholder="Örn: 3D VDD sayfa 24-30 soru çözümü..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none" />
-          <button onclick="addTask()" class="bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium px-4 rounded-lg">Ekle</button>
+          <input id="task-input" placeholder="Örn: 3D VDD test 2 bitecek" class="flex-1 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+          <button onclick="addTask()" class="px-4 rounded-xl bg-slate-800 text-white text-sm font-medium">Ekle</button>
         </div>
       </div>
     </section>
 
-    <section id="tab-weeks" class="hidden space-y-3">
-      <div class="card p-4 space-y-2">
-        <div class="flex items-center justify-between">
-          <h2 class="font-semibold text-sm text-white">26 Haftalık Sayısal Yol Haritası</h2>
-          <span id="weeks-pct" class="text-xs text-emerald-400 font-semibold">%0</span>
+    <section id="tab-plan" class="hidden space-y-3">
+      <div class="panel p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold text-white">26 Haftalık Faz Akışı</h2>
+          <span class="text-xs text-emerald-400 font-semibold" id="weeks-summary">0/26</span>
         </div>
         <div class="flex gap-1.5 flex-wrap">
-          <button onclick="setPhaseFilter('ALL')" id="pf-ALL" class="pill text-sky-300 border-sky-500/60">Tümü</button>
-          <button onclick="setPhaseFilter('F1')" id="pf-F1" class="pill text-slate-300">Faz 1 (1-10)</button>
-          <button onclick="setPhaseFilter('F2')" id="pf-F2" class="pill text-slate-300">Faz 2 (11-20)</button>
-          <button onclick="setPhaseFilter('F3')" id="pf-F3" class="pill text-slate-300">Faz 3 (21-26)</button>
+          <button onclick="setPhase('ALL')" id="ph-ALL" class="chip text-sky-300 border-sky-400/50">Tümü</button>
+          <button onclick="setPhase('F1')" id="ph-F1" class="chip text-slate-300">Faz 1</button>
+          <button onclick="setPhase('F2')" id="ph-F2" class="chip text-slate-300">Faz 2</button>
+          <button onclick="setPhase('F3')" id="ph-F3" class="chip text-slate-300">Faz 3</button>
         </div>
-        <div id="weeks-list" class="space-y-2 max-h-[68vh] overflow-y-auto pr-1 pt-1"></div>
-      </div>
-    </section>
-
-    <section id="tab-topics" class="hidden space-y-3">
-      <div class="card p-4 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="font-semibold text-sm text-white">Kaynak Sıralı Konu Kuyruğu</h2>
-          <button id="ayt-fen-toggle" onclick="toggleAytFen()" class="text-xs px-2.5 py-1 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-300">AYT Fen: Beklemede</button>
-        </div>
-        <div class="flex gap-1.5 flex-wrap" id="subject-filters"></div>
-        <div id="topics-list" class="space-y-2 pt-1"></div>
+        <div id="weeks-list" class="space-y-2 max-h-[65vh] overflow-y-auto pr-1"></div>
       </div>
     </section>
 
     <section id="tab-exams" class="hidden space-y-3">
-      <div class="card p-4 space-y-3">
-        <h2 class="font-semibold text-sm text-white">Deneme Neti Ekle</h2>
+      <div class="panel p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-white">Deneme Netleri</h2>
+          <button onclick="toggleAytFen()" id="ayt-fen-btn" class="chip text-amber-300 border-amber-400/40">AYT Fen: Beklemede</button>
+        </div>
         <div class="grid grid-cols-4 gap-2">
-          <select id="exam-type" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-sm">
+          <select id="ex-type" class="bg-slate-950/70 border border-slate-800 rounded-xl px-2 py-2 text-sm">
             <option value="TYT">TYT</option>
             <option value="AYT">AYT</option>
           </select>
-          <input id="exam-name" placeholder="Deneme adı" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-sm" />
-          <input id="exam-d" type="number" step="0.25" placeholder="Doğru" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-sm" />
-          <input id="exam-y" type="number" step="0.25" placeholder="Yanlış" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-sm" />
+          <input id="ex-name" placeholder="Deneme" class="bg-slate-950/70 border border-slate-800 rounded-xl px-2.5 py-2 text-sm" />
+          <input id="ex-d" type="number" step="0.25" placeholder="D" class="bg-slate-950/70 border border-slate-800 rounded-xl px-2.5 py-2 text-sm" />
+          <input id="ex-y" type="number" step="0.25" placeholder="Y" class="bg-slate-950/70 border border-slate-800 rounded-xl px-2.5 py-2 text-sm" />
         </div>
-        <button onclick="addExam()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium py-2 rounded-lg">Neti Kaydet</button>
-        <div id="exams-list" class="space-y-2 pt-1"></div>
+        <button onclick="addExam()" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-semibold text-sm">Neti Kaydet</button>
+        <div id="exams-list" class="space-y-2"></div>
       </div>
     </section>
   </main>
 
-  <nav class="fixed bottom-0 inset-x-0 bg-[#0d1322] border-t border-slate-800 grid grid-cols-4 text-xs">
-    <button onclick="switchTab('home')" class="py-3 text-sky-400 font-medium" id="nav-home">Bugün</button>
-    <button onclick="switchTab('weeks')" class="py-3 text-slate-400" id="nav-weeks">26 Hafta</button>
-    <button onclick="switchTab('topics')" class="py-3 text-slate-400" id="nav-topics">Konular</button>
-    <button onclick="switchTab('exams')" class="py-3 text-slate-400" id="nav-exams">Deneme</button>
+  <nav class="fixed bottom-0 inset-x-0 bg-[#070a10]/90 backdrop-blur border-t border-slate-800/80">
+    <div class="max-w-xl mx-auto grid grid-cols-3 text-xs">
+      <button onclick="switchTab('focus')" id="nav-focus" class="py-3.5 text-sky-400 font-semibold">Odak</button>
+      <button onclick="switchTab('plan')" id="nav-plan" class="py-3.5 text-slate-400">26 Hafta</button>
+      <button onclick="switchTab('exams')" id="nav-exams" class="py-3.5 text-slate-400">Deneme</button>
+    </div>
   </nav>
 
   <script>
-    const KEY = 'yks2027_coach_v3';
+    const KEY = 'yks2027_focus_gui_v1';
     const CURRICULUM = {
-      'TYT Mat (3D VDD)': [
-        { id: 'tm1', name: 'Temel Kavramlar', days: 4, slot: '18:30–19:30' },
-        { id: 'tm2', name: 'Sayı Basamakları', days: 2, slot: '18:30–19:30' },
-        { id: 'tm3', name: 'Bölme ve Bölünebilme', days: 2, slot: '18:30–19:30' },
-        { id: 'tm4', name: 'EBOB - EKOK', days: 2, slot: '18:30–19:30' },
-        { id: 'tm5', name: 'Rasyonel ve Ondalık Sayılar', days: 2, slot: '18:30–19:30' },
-        { id: 'tm6', name: 'Basit Eşitsizlikler', days: 2, slot: '18:30–19:30' },
-        { id: 'tm7', name: 'Mutlak Değer', days: 2, slot: '18:30–19:30' },
-        { id: 'tm8', name: 'Üslü Sayılar', days: 2, slot: '18:30–19:30' },
-        { id: 'tm9', name: 'Köklü Sayılar', days: 2, slot: '18:30–19:30' },
-        { id: 'tm10', name: 'Çarpanlara Ayırma', days: 2, slot: '18:30–19:30' },
-        { id: 'tm11', name: 'Oran - Orantı', days: 2, slot: '18:30–19:30' },
-        { id: 'tm12', name: 'Problemler', days: 8, slot: '18:30–19:30' },
-        { id: 'tm13', name: 'Kümeler & Mantık', days: 3, slot: '18:30–19:30' },
-        { id: 'tm14', name: 'Fonksiyonlar', days: 4, slot: '18:30–19:30' },
-        { id: 'tm15', name: 'Polinomlar & 2. Derece', days: 4, slot: '18:30–19:30' },
-        { id: 'tm16', name: 'Permütasyon - Kombinasyon - Olasılık', days: 5, slot: '18:30–19:30' }
+      'TYT Mat': [
+        { name: 'Temel Kavramlar (3D VDD)', days: 4, slot: '18:30–19:30' },
+        { name: 'Sayı Basamakları (3D VDD)', days: 2, slot: '18:30–19:30' },
+        { name: 'Bölme-Bölünebilme & EBOB-EKOK', days: 4, slot: '18:30–19:30' },
+        { name: 'Problemler (3D VDD)', days: 8, slot: '18:30–19:30' },
+        { name: 'Fonksiyonlar & PKO', days: 9, slot: '18:30–19:30' }
       ],
-      'TYT Fizik (BS 27 Gün)': [
-        { id: 'tfz1', name: 'Fizik Bilimine Giriş', days: 2, slot: '19:40–20:20' },
-        { id: 'tfz2', name: 'Madde ve Özellikleri', days: 3, slot: '19:40–20:20' },
-        { id: 'tfz3', name: 'Hareket ve Kuvvet', days: 4, slot: '19:40–20:20' },
-        { id: 'tfz4', name: 'İş, Güç ve Enerji', days: 3, slot: '19:40–20:20' },
-        { id: 'tfz5', name: 'Isı, Sıcaklık ve Genleşme', days: 3, slot: '19:40–20:20' },
-        { id: 'tfz6', name: 'Elektrostatik', days: 2, slot: '19:40–20:20' },
-        { id: 'tfz7', name: 'Elektrik ve Manyetizma', days: 4, slot: '19:40–20:20' },
-        { id: 'tfz8', name: 'Optik', days: 4, slot: '19:40–20:20' },
-        { id: 'tfz9', name: 'Dalgalar', days: 2, slot: '19:40–20:20' }
+      'TYT Fizik': [
+        { name: 'Fizik Bilimine Giriş (BS 27 Gün)', days: 2, slot: '19:40–20:20' },
+        { name: 'Madde, Hareket & Kuvvet', days: 7, slot: '19:40–20:20' },
+        { name: 'Enerji, Isı & Elektrik', days: 12, slot: '19:40–20:20' },
+        { name: 'Optik & Dalgalar', days: 6, slot: '19:40–20:20' }
       ],
-      'TYT Kimya (3D VDD)': [
-        { id: 'tk1', name: 'Kimya Bilimi', days: 2, slot: '20:30–21:10' },
-        { id: 'tk2', name: 'Atom ve Periyodik Sistem', days: 3, slot: '20:30–21:10' },
-        { id: 'tk3', name: 'Kimyasal Türler Arası Etkileşimler', days: 3, slot: '20:30–21:10' },
-        { id: 'tk4', name: 'Maddenin Halleri', days: 2, slot: '20:30–21:10' },
-        { id: 'tk5', name: 'Doğa ve Kimya', days: 1, slot: '20:30–21:10' },
-        { id: 'tk6', name: 'Kimyanın Temel Kanunları & Mol', days: 4, slot: '20:30–21:10' },
-        { id: 'tk7', name: 'Karışımlar', days: 2, slot: '20:30–21:10' },
-        { id: 'tk8', name: 'Asitler, Bazlar ve Tuzlar', days: 3, slot: '20:30–21:10' },
-        { id: 'tk9', name: 'Kimya Her Yerde', days: 1, slot: '20:30–21:10' }
+      'TYT Kimya': [
+        { name: 'Kimya Bilimi & Atom (3D VDD)', days: 5, slot: '20:30–21:10' },
+        { name: 'Kimyasal Türler & Haller', days: 5, slot: '20:30–21:10' },
+        { name: 'Mol, Karışımlar & Asit-Baz', days: 9, slot: '20:30–21:10' }
       ],
-      'TYT Biyoloji (BS 23 Gün)': [
-        { id: 'tb1', name: 'Yaşam Bilimi Biyoloji', days: 2, slot: '21:15–21:50' },
-        { id: 'tb2', name: 'Hücre', days: 4, slot: '21:15–21:50' },
-        { id: 'tb3', name: 'Canlıların Çeşitliliği ve Sınıflandırma', days: 4, slot: '21:15–21:50' },
-        { id: 'tb4', name: 'Hücre Bölünmeleri ve Üreme', days: 4, slot: '21:15–21:50' },
-        { id: 'tb5', name: 'Kalıtım', days: 5, slot: '21:15–21:50' },
-        { id: 'tb6', name: 'Ekoloji', days: 4, slot: '21:15–21:50' }
+      'TYT Biyoloji': [
+        { name: 'Yaşam Bilimi & Hücre (BS 23 Gün)', days: 6, slot: '21:15–21:50' },
+        { name: 'Canlılar & Bölünmeler', days: 8, slot: '21:15–21:50' },
+        { name: 'Kalıtım & Ekoloji', days: 9, slot: '21:15–21:50' }
       ],
-      'AYT Mat (345 SB)': [
-        { id: 'am1', name: 'Polinomlar', days: 3, slot: '22:00–22:50' },
-        { id: 'am2', name: '2. Dereceden Denklemler & Eşitsizlikler', days: 4, slot: '22:00–22:50' },
-        { id: 'am3', name: 'Parabol', days: 3, slot: '22:00–22:50' },
-        { id: 'am4', name: 'Trigonometri', days: 9, slot: '22:00–22:50' },
-        { id: 'am5', name: 'Logaritma', days: 4, slot: '22:00–22:50' },
-        { id: 'am6', name: 'Diziler', days: 4, slot: '22:00–22:50' },
-        { id: 'am7', name: 'Limit ve Süreklilik', days: 4, slot: '22:00–22:50' },
-        { id: 'am8', name: 'Türev', days: 6, slot: '22:00–22:50' },
-        { id: 'am9', name: 'İntegral', days: 6, slot: '22:00–22:50' }
+      'AYT Mat': [
+        { name: 'Polinom, 2. Derece & Parabol (345)', days: 10, slot: '22:00–22:50' },
+        { name: 'Trigonometri (345)', days: 9, slot: '22:00–22:50' },
+        { name: 'Logaritma & Diziler (345)', days: 8, slot: '22:00–22:50' },
+        { name: 'Limit, Türev & İntegral (345)', days: 16, slot: '22:00–22:50' }
       ],
-      'AYT Fen (Kitap Bekleniyor)': [
-        { id: 'af1', name: 'AYT Fizik (Kaynak Eklenecek)', days: 5, slot: 'Hafta Sonu' },
-        { id: 'af2', name: 'AYT Kimya (Kaynak Eklenecek)', days: 5, slot: 'Hafta Sonu' },
-        { id: 'af3', name: 'AYT Biyoloji (Kaynak Eklenecek)', days: 6, slot: 'Hafta Sonu' }
+      'AYT Fen': [
+        { name: 'Kaynak Bekleniyor', days: 5, slot: 'Hafta Sonu' }
       ]
     };
 
     const WEEKS = Array.from({ length: 26 }, (_, i) => {
       const w = i + 1;
-      const start = new Date('2026-12-21T00:00:00+03:00');
-      start.setDate(start.getDate() + i * 7);
-      const date = start.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' });
-      if (w <= 10) {
-        return {
-          w, phase: 'F1', date,
-          title: 'Faz 1 • TYT Temel, Problem & İlk Konular',
-          topics: ['3D TYT Mat Temel/Problemler', 'BS 27 Gün Fizik İlk Yarısı', '3D TYT Kimya Temel', 'BS 23 Gün Biyoloji']
-        };
-      }
-      if (w <= 20) {
-        return {
-          w, phase: 'F2', date,
-          title: 'Faz 2 • TYT Bitiriş + 345 AYT Mat Yüklenme',
-          topics: ['3D TYT Mat Fonk/PKO', 'TYT Fen Tamamlama', '345 AYT Mat Trigonometri/Logaritma', 'AYT Fen Kaynak Girişi']
-        };
-      }
-      return {
-        w, phase: 'F3', date,
-        title: 'Faz 3 • Türev-İntegral, Branş & Genel Deneme',
-        topics: ['345 AYT Mat Limit/Türev/İntegral', 'Haftada 3+ TYT/AYT Deneme', 'Hata Defteri', 'Genel Tekrar']
-      };
+      const d = new Date('2026-12-21T00:00:00+03:00');
+      d.setDate(d.getDate() + i * 7);
+      const label = d.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' });
+      const phase = w <= 10 ? 'F1' : (w <= 20 ? 'F2' : 'F3');
+      const title = phase === 'F1' ? 'TYT Temel & Problemler' : (phase === 'F2' ? 'TYT Bitiriş + 345 AYT Mat' : 'LTI, Branş & Deneme');
+      return { w, phase, label, title };
     });
 
-    const defaultState = {
+    const initial = {
       aytFenEnabled: false,
-      queues: Object.fromEntries(Object.entries(CURRICULUM).map(([sub, list]) => [
-        sub,
-        { index: 0, daySpent: 1, extraDays: 0, completedIds: [] }
-      ])),
-      stages: {},
-      extraTasks: [{ id: 1, text: 'AYT Fen kitaplarını tamamlayınca kuyruğu aç', done: false }],
-      weeksDone: {},
+      rescueOpen: false,
+      rescue: { q: false, e: false },
+      activeSub: 'TYT Mat',
+      queues: Object.fromEntries(Object.keys(CURRICULUM).map(k => [k, { idx: 0, day: 1, extra: 0, done: 0 }])),
+      tasks: [{ id: 1, text: '18:30 masaya otur', done: false }],
+      weeks: {},
       exams: []
     };
 
-    let state = JSON.parse(localStorage.getItem(KEY) || 'null') || defaultState;
+    let state = JSON.parse(localStorage.getItem(KEY) || 'null') || initial;
     let phaseFilter = 'ALL';
-    let subjectFilter = 'TYT Mat (3D VDD)';
+    let elapsedSec = 0;
+    let timer = null;
 
     const save = () => localStorage.setItem(KEY, JSON.stringify(state));
 
     function updateCountdown() {
-      const target = new Date('2027-06-19T10:15:00+03:00').getTime();
-      const days = Math.max(0, Math.floor((target - Date.now()) / 86400000));
-      document.getElementById('countdown').textContent = `TYT 2027'ye ${days} gün`;
+      const days = Math.max(0, Math.floor((new Date('2027-06-19T10:15:00+03:00').getTime() - Date.now()) / 86400000));
+      document.getElementById('countdown').textContent = `TYT 2027 • ${days} GÜN`;
     }
 
-    function switchTab(tab) {
-      ['home', 'weeks', 'topics', 'exams'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
-        document.getElementById('nav-' + t).className = `py-3 ${t === tab ? 'text-sky-400 font-medium' : 'text-slate-400'}`;
-      });
+    function fmtClock(s) {
+      const m = String(Math.floor(s / 60)).padStart(2, '0');
+      const r = String(s % 60).padStart(2, '0');
+      return `${m}:${r}`;
+    }
+
+    function toggleBlock() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        document.getElementById('block-btn').textContent = 'Bloğu Başlat';
+      } else {
+        timer = setInterval(() => {
+          elapsedSec += 1;
+          document.getElementById('clock').textContent = fmtClock(elapsedSec);
+        }, 1000);
+        document.getElementById('block-btn').textContent = 'Duraklat';
+      }
+    }
+
+    function resetBlock() {
+      clearInterval(timer);
+      timer = null;
+      elapsedSec = 0;
+      document.getElementById('clock').textContent = '00:00';
+      document.getElementById('block-btn').textContent = 'Bloğu Başlat';
+    }
+
+    function toggleRescue() {
+      state.rescueOpen = !state.rescueOpen;
+      save();
       render();
+    }
+
+    function saveRescue() {
+      state.rescue.q = document.getElementById('r-q').checked;
+      state.rescue.e = document.getElementById('r-e').checked;
+      save();
     }
 
     function toggleAytFen() {
       state.aytFenEnabled = !state.aytFenEnabled;
-      if (!state.aytFenEnabled && subjectFilter === 'AYT Fen (Kitap Bekleniyor)') {
-        subjectFilter = 'TYT Mat (3D VDD)';
+      if (!state.aytFenEnabled && state.activeSub === 'AYT Fen') state.activeSub = 'TYT Mat';
+      save();
+      render();
+    }
+
+    function addDay() {
+      const q = state.queues[state.activeSub];
+      q.extra += 1;
+      q.day += 1;
+      save();
+      render();
+    }
+
+    function finishTopic() {
+      const list = CURRICULUM[state.activeSub];
+      const q = state.queues[state.activeSub];
+      q.done = Math.min(list.length, q.done + 1);
+      if (q.idx < list.length - 1) {
+        q.idx += 1;
+        q.day = 1;
+        q.extra = 0;
       }
-      save(); render();
-    }
-
-    function addDay(sub) {
-      const q = state.queues[sub];
-      q.extraDays += 1;
-      q.daySpent += 1;
-      save(); render();
-    }
-
-    function finishTopic(sub) {
-      const list = CURRICULUM[sub];
-      const q = state.queues[sub];
-      const cur = list[q.index];
-      if (cur && !q.completedIds.includes(cur.id)) q.completedIds.push(cur.id);
-      if (cur) state.stages[cur.id] = 3;
-      if (q.index < list.length - 1) {
-        q.index += 1;
-        q.daySpent = 1;
-        q.extraDays = 0;
-      }
-      save(); render();
-    }
-
-    function cycleStage(id) {
-      state.stages[id] = ((state.stages[id] || 0) + 1) % 4;
-      save(); render();
+      resetBlock();
+      save();
+      render();
     }
 
     function addTask() {
-      const inp = document.getElementById('new-task');
+      const inp = document.getElementById('task-input');
       if (!inp.value.trim()) return;
-      state.extraTasks.push({ id: Date.now(), text: inp.value.trim(), done: false });
+      state.tasks.push({ id: Date.now(), text: inp.value.trim(), done: false });
       inp.value = '';
-      save(); render();
+      save();
+      renderTasks();
     }
 
     function toggleTask(id) {
-      const t = state.extraTasks.find(x => x.id === id);
-      if (t) { t.done = !t.done; save(); render(); }
+      const t = state.tasks.find(x => x.id === id);
+      if (t) t.done = !t.done;
+      save();
+      renderTasks();
     }
 
-    function toggleWeek(w) {
-      state.weeksDone[w] = !state.weeksDone[w];
-      save(); render();
-    }
-
-    function setPhaseFilter(p) {
+    function setPhase(p) {
       phaseFilter = p;
       ['ALL', 'F1', 'F2', 'F3'].forEach(k => {
-        document.getElementById('pf-' + k).className = k === p
-          ? 'pill text-sky-300 border-sky-500/60'
-          : 'pill text-slate-300';
+        document.getElementById('ph-' + k).className = k === p ? 'chip text-sky-300 border-sky-400/50' : 'chip text-slate-300';
       });
       renderWeeks();
     }
 
+    function toggleWeek(w) {
+      state.weeks[w] = !state.weeks[w];
+      save();
+      renderWeeks();
+    }
+
     function addExam() {
-      const type = document.getElementById('exam-type').value;
-      const name = document.getElementById('exam-name').value.trim() || `${type} Denemesi`;
-      const d = parseFloat(document.getElementById('exam-d').value) || 0;
-      const y = parseFloat(document.getElementById('exam-y').value) || 0;
-      const net = (d - y / 4).toFixed(2);
-      state.exams.unshift({ id: Date.now(), type, name, d, y, net });
-      save(); renderExams();
+      const type = document.getElementById('ex-type').value;
+      const name = document.getElementById('ex-name').value.trim() || type;
+      const d = parseFloat(document.getElementById('ex-d').value) || 0;
+      const y = parseFloat(document.getElementById('ex-y').value) || 0;
+      state.exams.unshift({ id: Date.now(), type, name, net: (d - y / 4).toFixed(2) });
+      save();
+      renderExams();
     }
 
     function exportData() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'yks-2027-kocluk-yedek.json';
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = 'yks-2027-odak-yedek.json';
       a.click();
     }
 
     function importData(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          state = JSON.parse(reader.result);
-          save(); render();
-        } catch { alert('Geçersiz JSON dosyası.'); }
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try { state = JSON.parse(r.result); save(); render(); } catch {}
       };
-      reader.readAsText(file);
+      r.readAsText(f);
     }
 
-    const stageLabels = ['Başlanmadı', 'Konu OK', 'Soru OK', 'Tekrar OK'];
-
-    function getActiveSubjects() {
-      return Object.keys(CURRICULUM).filter(s => s !== 'AYT Fen (Kitap Bekleniyor)' || state.aytFenEnabled);
+    function switchTab(tab) {
+      ['focus', 'plan', 'exams'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('nav-' + t).className = `py-3.5 ${t === tab ? 'text-sky-400 font-semibold' : 'text-slate-400'}`;
+      });
     }
 
-    function renderHome() {
-      const subs = getActiveSubjects();
-      document.getElementById('active-queue').innerHTML = subs.map(sub => {
-        const list = CURRICULUM[sub];
-        const q = state.queues[sub];
-        const cur = list[q.index];
-        const planDays = cur.days + q.extraDays;
-        const left = Math.max(0, planDays - q.daySpent);
-        const next = list[q.index + 1];
-        return `
-          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-sky-400">${sub} • ${cur.slot}</span>
-              <span class="text-[11px] text-slate-400">${q.completedIds.length}/${list.length} konu</span>
-            </div>
-            <div class="text-sm font-medium text-white">${cur.name}</div>
-            <div class="text-xs text-slate-400">Tahmini: <strong class="text-slate-200">${planDays} gün</strong> (Gün ${q.daySpent}/${planDays} • Kalan ~${left} gün)${next ? ` • Sonraki: <span class="text-slate-300">${next.name}</span>` : ''}</div>
-            <div class="flex gap-2 pt-1">
-              <button onclick="addDay('${sub}')" class="flex-1 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg border border-slate-700">+1 Gün Uzat</button>
-              <button onclick="finishTopic('${sub}')" class="flex-1 text-xs bg-emerald-600 hover:bg-emerald-500 text-white py-1.5 rounded-lg font-medium">Konu Bitti → Sonraki</button>
-            </div>
-          </div>
-        `;
-      }).join('');
+    function renderFocus() {
+      const subs = Object.keys(CURRICULUM).filter(s => s !== 'AYT Fen' || state.aytFenEnabled);
+      document.getElementById('focus-subs').innerHTML = subs.map(s => `
+        <button onclick="state.activeSub='${s}';save();renderFocus()" class="chip whitespace-nowrap ${state.activeSub === s ? 'text-sky-300 border-sky-400/60 bg-sky-500/10' : 'text-slate-300'}">${s}</button>
+      `).join('');
+      const list = CURRICULUM[state.activeSub];
+      const q = state.queues[state.activeSub];
+      const cur = list[q.idx];
+      const next = list[q.idx + 1];
+      const totalDays = cur.days + q.extra;
+      document.getElementById('focus-meta').textContent = `${cur.slot} • Gün ${q.day}/${totalDays} • ${q.done}/${list.length} bitti`;
+      document.getElementById('focus-topic').textContent = cur.name;
+      document.getElementById('focus-next').textContent = next ? `Sonraki: ${next.name}` : 'Bu dersin kuyruğu tamamlandı';
+    }
 
-      const doneTasks = state.extraTasks.filter(t => t.done).length;
-      const pct = state.extraTasks.length ? Math.round((doneTasks / state.extraTasks.length) * 100) : 0;
-      document.getElementById('daily-pct').textContent = `Ek Görev %${pct}`;
-      document.getElementById('daily-list').innerHTML = state.extraTasks.map(t => `
-        <label class="flex items-center gap-3 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2 cursor-pointer">
-          <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${t.id})" class="w-4 h-4 accent-sky-500" />
-          <span class="${t.done ? 'line-through text-slate-500' : 'text-slate-100'} text-sm">${t.text}</span>
+    function renderTasks() {
+      const done = state.tasks.filter(t => t.done).length;
+      document.getElementById('task-summary').textContent = `${done}/${state.tasks.length}`;
+      document.getElementById('task-list').innerHTML = state.tasks.map(t => `
+        <label class="flex items-center gap-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl px-3 py-2 cursor-pointer">
+          <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${t.id})" class="accent-sky-400 w-4 h-4" />
+          <span class="text-sm ${t.done ? 'line-through text-slate-500' : 'text-slate-200'}">${t.text}</span>
         </label>
       `).join('');
     }
 
     function renderWeeks() {
-      const doneCount = Object.values(state.weeksDone).filter(Boolean).length;
-      document.getElementById('weeks-pct').textContent = `${doneCount}/26 Hafta`;
-      const filtered = WEEKS.filter(w => phaseFilter === 'ALL' || w.phase === phaseFilter);
-      document.getElementById('weeks-list').innerHTML = filtered.map(w => {
-        const checked = !!state.weeksDone[w.w];
-        return `
-          <div class="bg-slate-900/85 border border-slate-800 rounded-xl p-3 space-y-1.5">
-            <label class="flex items-center justify-between gap-2 cursor-pointer">
-              <div class="flex items-center gap-2.5">
-                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleWeek(${w.w})" class="w-4 h-4 accent-emerald-500" />
-                <span class="text-sm font-semibold ${checked ? 'line-through text-slate-500' : 'text-white'}">${w.w}. Hafta (${w.date}) — ${w.title}</span>
-              </div>
-            </label>
-            <div class="flex flex-wrap gap-1.5 pl-6">
-              ${w.topics.map(tp => `<span class="pill text-slate-300">${tp}</span>`).join('')}
-            </div>
+      const done = Object.values(state.weeks).filter(Boolean).length;
+      document.getElementById('weeks-summary').textContent = `${done}/26 Hafta`;
+      document.getElementById('weeks-list').innerHTML = WEEKS.filter(w => phaseFilter === 'ALL' || w.phase === phaseFilter).map(w => `
+        <label class="flex items-center justify-between bg-slate-950/60 border border-slate-800/80 rounded-xl px-3 py-2.5 cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <input type="checkbox" ${state.weeks[w.w] ? 'checked' : ''} onchange="toggleWeek(${w.w})" class="accent-emerald-400 w-4 h-4" />
+            <span class="text-sm ${state.weeks[w.w] ? 'line-through text-slate-500' : 'text-white'}">${w.w}. Hafta • ${w.title}</span>
           </div>
-        `;
-      }).join('');
-    }
-
-    function renderTopics() {
-      const btn = document.getElementById('ayt-fen-toggle');
-      btn.textContent = state.aytFenEnabled ? 'AYT Fen: Aktif' : 'AYT Fen: Beklemede';
-      const subs = getActiveSubjects();
-      document.getElementById('subject-filters').innerHTML = subs.map(s => `
-        <button onclick="subjectFilter='${s}';renderTopics()" class="pill ${subjectFilter === s ? 'text-sky-300 border-sky-500/60' : 'text-slate-300'}">${s}</button>
+          <span class="text-xs text-slate-400">${w.label}</span>
+        </label>
       `).join('');
-      const list = CURRICULUM[subjectFilter];
-      const q = state.queues[subjectFilter];
-      document.getElementById('topics-list').innerHTML = list.map((t, idx) => {
-        const st = state.stages[t.id] || 0;
-        const badge = idx === q.index ? 'AKTİF' : (q.completedIds.includes(t.id) ? 'BİTTİ' : stageLabels[st]);
-        return `
-          <button onclick="cycleStage('${t.id}')" class="w-full flex items-center justify-between bg-slate-900/85 border border-slate-800 rounded-xl px-3 py-2.5 text-left">
-            <div>
-              <div class="text-sm text-white">${idx + 1}. ${t.name}</div>
-              <div class="text-xs text-slate-400">Tahmini ${t.days} gün • Saat: ${t.slot}</div>
-            </div>
-            <span class="text-xs px-2.5 py-1 rounded-md bg-slate-800 text-sky-300">${badge}</span>
-          </button>
-        `;
-      }).join('');
     }
 
     function renderExams() {
+      document.getElementById('ayt-fen-btn').textContent = state.aytFenEnabled ? 'AYT Fen: Aktif' : 'AYT Fen: Beklemede';
       document.getElementById('exams-list').innerHTML = state.exams.map(e => `
-        <div class="flex items-center justify-between bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2 text-sm">
-          <span><strong class="text-sky-400">${e.type}</strong> • ${e.name} (${e.d}D / ${e.y}Y)</span>
+        <div class="flex items-center justify-between bg-slate-950/60 border border-slate-800/80 rounded-xl px-3 py-2 text-sm">
+          <span class="text-slate-200"><strong class="text-sky-400">${e.type}</strong> • ${e.name}</span>
           <strong class="text-emerald-400">${e.net} Net</strong>
         </div>
       `).join('');
     }
 
     function render() {
-      renderHome();
+      document.getElementById('rescue-card').classList.toggle('hidden', !state.rescueOpen);
+      document.getElementById('r-q').checked = !!state.rescue.q;
+      document.getElementById('r-e').checked = !!state.rescue.e;
+      renderFocus();
+      renderTasks();
       renderWeeks();
-      renderTopics();
       renderExams();
     }
 
