@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <title>YKS 2027 Sayısal Takip</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background:#090d16; color:#e2e8f0; font-family: system-ui, -apple-system, sans-serif; }
+    .card { background:#111827; border:1px solid #1f2937; border-radius:16px; }
+  </style>
+</head>
+<body class="min-h-screen pb-20">
+  <header class="sticky top-0 z-20 bg-[#090d16]/95 backdrop-blur border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+    <div>
+      <h1 class="font-bold text-base text-white">YKS 2027 Sayısal Takip</h1>
+      <p id="countdown" class="text-xs text-sky-400">Yükleniyor...</p>
+    </div>
+    <button onclick="exportData()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700">JSON Yedek</button>
+  </header>
+
+  <main class="max-w-xl mx-auto px-4 pt-4 space-y-4">
+    <section id="tab-home" class="space-y-3">
+      <div class="card p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="font-semibold text-sm text-white">Bugünkü Akış (Okul 08:00–15:30 • Yemek 18:00)</h2>
+          <span id="daily-pct" class="text-xs text-emerald-400 font-semibold">%0</span>
+        </div>
+        <div id="daily-list" class="space-y-2"></div>
+        <div class="flex gap-2 mt-3">
+          <input id="new-task" type="text" placeholder="Yeni görev ekle..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none" />
+          <button onclick="addTask()" class="bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium px-4 rounded-lg">Ekle</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-weeks" class="hidden space-y-3">
+      <div class="card p-4">
+        <h2 class="font-semibold text-sm text-white mb-2">26 Haftalık Sayısal Program (20 Ara 2026+)</h2>
+        <div id="weeks-list" class="space-y-2 max-h-[65vh] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <section id="tab-topics" class="hidden space-y-3">
+      <div class="card p-4">
+        <h2 class="font-semibold text-sm text-white mb-2">TYT & AYT Konu Takibi</h2>
+        <div id="topics-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <section id="tab-exams" class="hidden space-y-3">
+      <div class="card p-4 space-y-3">
+        <h2 class="font-semibold text-sm text-white">Deneme Neti Ekle</h2>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="exam-name" placeholder="Deneme adı" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-sm" />
+          <input id="exam-d" type="number" step="0.25" placeholder="Doğru" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-sm" />
+          <input id="exam-y" type="number" step="0.25" placeholder="Yanlış" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-sm" />
+        </div>
+        <button onclick="addExam()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium py-2 rounded-lg">Neti Kaydet</button>
+        <div id="exams-list" class="space-y-2 pt-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="fixed bottom-0 inset-x-0 bg-[#0d1322] border-t border-slate-800 grid grid-cols-4 text-xs">
+    <button onclick="switchTab('home')" class="py-3 text-sky-400 font-medium" id="nav-home">Bugün</button>
+    <button onclick="switchTab('weeks')" class="py-3 text-slate-400" id="nav-weeks">26 Hafta</button>
+    <button onclick="switchTab('topics')" class="py-3 text-slate-400" id="nav-topics">Konular</button>
+    <button onclick="switchTab('exams')" class="py-3 text-slate-400" id="nav-exams">Deneme</button>
+  </nav>
+
+  <script>
+    const KEY = 'yks2027_state_v1';
+    const defaultState = {
+      tasks: [
+        { id: 1, text: '18:30 Yemek sonrası TYT Matematik rutin', done: false },
+        { id: 2, text: '19:45 Fizik konu + 30 soru', done: false },
+        { id: 3, text: '21:15 Paragraf + Geo tekrar', done: false }
+      ],
+      weeks: Array.from({ length: 26 }, (_, i) => ({
+        w: i + 1,
+        label: i < 10 ? `Faz 1 • TYT Temel & Problem` : i < 20 ? `Faz 2 • AYT Yüklenme (Limit/Türev/İntegral)` : `Faz 3 • Branş Deneme & Tekrar`,
+        done: false
+      })),
+      topics: [
+        { id: 't1', name: 'TYT Matematik - Problemler', stage: 0 },
+        { id: 't2', name: 'TYT Fizik - Optik', stage: 0 },
+        { id: 't3', name: 'AYT Matematik - Türev & İntegral', stage: 0 },
+        { id: 't4', name: 'AYT Kimya - Organik', stage: 0 }
+      ],
+      exams: []
+    };
+
+    let state = JSON.parse(localStorage.getItem(KEY) || 'null') || defaultState;
+    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+    function updateCountdown() {
+      const target = new Date('2027-06-19T10:15:00+03:00').getTime();
+      const diff = Math.max(0, target - Date.now());
+      const days = Math.floor(diff / 86400000);
+      document.getElementById('countdown').textContent = `TYT 2027'ye ${days} gün`;
+    }
+
+    function switchTab(tab) {
+      ['home', 'weeks', 'topics', 'exams'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('nav-' + t).className = `py-3 ${t === tab ? 'text-sky-400 font-medium' : 'text-slate-400'}`;
+      });
+      render();
+    }
+
+    function addTask() {
+      const inp = document.getElementById('new-task');
+      if (!inp.value.trim()) return;
+      state.tasks.push({ id: Date.now(), text: inp.value.trim(), done: false });
+      inp.value = '';
+      save(); render();
+    }
+
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) { t.done = !t.done; save(); render(); }
+    }
+
+    function toggleWeek(w) {
+      const item = state.weeks.find(x => x.w === w);
+      if (item) { item.done = !item.done; save(); render(); }
+    }
+
+    function cycleTopic(id) {
+      const item = state.topics.find(x => x.id === id);
+      if (item) { item.stage = (item.stage + 1) % 4; save(); render(); }
+    }
+
+    function addExam() {
+      const name = document.getElementById('exam-name').value.trim() || 'Deneme';
+      const d = parseFloat(document.getElementById('exam-d').value) || 0;
+      const y = parseFloat(document.getElementById('exam-y').value) || 0;
+      const net = (d - y / 4).toFixed(2);
+      state.exams.unshift({ id: Date.now(), name, d, y, net });
+      save(); render();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'yks-2027-yedek.json';
+      a.click();
+    }
+
+    const stageLabels = ['Başlanmadı', 'Konu OK', 'Soru OK', 'Tekrar OK'];
+
+    function render() {
+      const doneCount = state.tasks.filter(t => t.done).length;
+      const pct = state.tasks.length ? Math.round((doneCount / state.tasks.length) * 100) : 0;
+      document.getElementById('daily-pct').textContent = `%${pct}`;
+      document.getElementById('daily-list').innerHTML = state.tasks.map(t => `
+        <label class="flex items-center gap-3 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2.5 cursor-pointer">
+          <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${t.id})" class="w-4 h-4 accent-sky-500" />
+          <span class="${t.done ? 'line-through text-slate-500' : 'text-slate-100'} text-sm">${t.text}</span>
+        </label>
+      `).join('');
+
+      document.getElementById('weeks-list').innerHTML = state.weeks.map(w => `
+        <label class="flex items-center justify-between gap-3 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2.5 cursor-pointer">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" ${w.done ? 'checked' : ''} onchange="toggleWeek(${w.w})" class="w-4 h-4 accent-emerald-500" />
+            <span class="text-sm ${w.done ? 'line-through text-slate-500' : 'text-slate-100'}">${w.w}. Hafta — ${w.label}</span>
+          </div>
+        </label>
+      `).join('');
+
+      document.getElementById('topics-list').innerHTML = state.topics.map(t => `
+        <button onclick="cycleTopic('${t.id}')" class="w-full flex items-center justify-between bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2.5 text-left">
+          <span class="text-sm text-slate-100">${t.name}</span>
+          <span class="text-xs px-2.5 py-1 rounded-md bg-slate-800 text-sky-300">${stageLabels[t.stage]}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('exams-list').innerHTML = state.exams.map(e => `
+        <div class="flex items-center justify-between bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2 text-sm">
+          <span>${e.name} (${e.d}D / ${e.y}Y)</span>
+          <strong class="text-emerald-400">${e.net} Net</strong>
+        </div>
+      `).join('');
+    }
+
+    updateCountdown();
+    render();
+  </script>
+</body>
+</html>
