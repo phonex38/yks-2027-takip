@@ -9,11 +9,7 @@
   <style>
     :root {
       --bg: #070a10;
-      --surface: #0e1420;
-      --surface-2: #141d2e;
       --border: rgba(148, 163, 184, 0.14);
-      --accent: #38bdf8;
-      --ok: #34d399;
     }
     body {
       background: radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.12), transparent 45%), var(--bg);
@@ -112,14 +108,21 @@
         </div>
       </div>
 
-      <div class="panel p-4 space-y-2.5">
+      <div class="panel p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-semibold text-white">Kısa Not / Soru Hedefi</h2>
-          <span class="text-xs text-slate-400" id="task-summary">0/0</span>
+          <h2 class="text-sm font-semibold text-white">Sıralı Görev Zinciri</h2>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-400" id="chain-summary">0/0</span>
+            <button onclick="undoChain()" class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">Geri Al</button>
+          </div>
         </div>
-        <div id="task-list" class="space-y-1.5"></div>
+
+        <div id="chain-current"></div>
+
+        <div id="chain-upcoming" class="text-xs text-slate-400 space-y-1"></div>
+
         <div class="flex gap-2 pt-1">
-          <input id="task-input" placeholder="Örn: 3D VDD test 2 bitecek" class="flex-1 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+          <input id="task-input" placeholder="Zincire yeni adım ekle..." class="flex-1 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white outline-none" />
           <button onclick="addTask()" class="px-4 rounded-xl bg-slate-800 text-white text-sm font-medium">Ekle</button>
         </div>
       </div>
@@ -171,7 +174,7 @@
   </nav>
 
   <script>
-    const KEY = 'yks2027_focus_gui_v1';
+    const KEY = 'yks2027_focus_gui_v2';
     const CURRICULUM = {
       'TYT Mat': [
         { name: 'Temel Kavramlar (3D VDD)', days: 4, slot: '18:30–19:30' },
@@ -217,18 +220,31 @@
       return { w, phase, label, title };
     });
 
+    const DEFAULT_CHAIN = [
+      '18:30 masaya otur',
+      'Aktif konunun videosunu/defterni aç',
+      'Örnek soruları çöz (blok başlat)',
+      '3 yanlış soruyu hata defterine yaz',
+      'Yarının ilk adımını zihinde kilitle'
+    ];
+
     const initial = {
       aytFenEnabled: false,
       rescueOpen: false,
       rescue: { q: false, e: false },
       activeSub: 'TYT Mat',
       queues: Object.fromEntries(Object.keys(CURRICULUM).map(k => [k, { idx: 0, day: 1, extra: 0, done: 0 }])),
-      tasks: [{ id: 1, text: '18:30 masaya otur', done: false }],
+      chain: [...DEFAULT_CHAIN],
+      chainDone: 0,
       weeks: {},
       exams: []
     };
 
     let state = JSON.parse(localStorage.getItem(KEY) || 'null') || initial;
+    if (!Array.isArray(state.chain)) {
+      state.chain = [...DEFAULT_CHAIN];
+      state.chainDone = 0;
+    }
     let phaseFilter = 'ALL';
     let elapsedSec = 0;
     let timer = null;
@@ -309,20 +325,36 @@
       render();
     }
 
-    function addTask() {
-      const inp = document.getElementById('task-input');
-      if (!inp.value.trim()) return;
-      state.tasks.push({ id: Date.now(), text: inp.value.trim(), done: false });
-      inp.value = '';
-      save();
-      renderTasks();
+    function completeChainStep() {
+      if (state.chainDone < state.chain.length) {
+        state.chainDone += 1;
+        save();
+        renderChain();
+      }
     }
 
-    function toggleTask(id) {
-      const t = state.tasks.find(x => x.id === id);
-      if (t) t.done = !t.done;
+    function undoChain() {
+      if (state.chainDone > 0) {
+        state.chainDone -= 1;
+        save();
+        renderChain();
+      }
+    }
+
+    function resetChain() {
+      state.chainDone = 0;
       save();
-      renderTasks();
+      renderChain();
+    }
+
+    function addTask() {
+      const inp = document.getElementById('task-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      state.chain.push(val);
+      inp.value = '';
+      save();
+      renderChain();
     }
 
     function setPhase(p) {
@@ -388,15 +420,45 @@
       document.getElementById('focus-next').textContent = next ? `Sonraki: ${next.name}` : 'Bu dersin kuyruğu tamamlandı';
     }
 
-    function renderTasks() {
-      const done = state.tasks.filter(t => t.done).length;
-      document.getElementById('task-summary').textContent = `${done}/${state.tasks.length}`;
-      document.getElementById('task-list').innerHTML = state.tasks.map(t => `
-        <label class="flex items-center gap-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl px-3 py-2 cursor-pointer">
-          <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${t.id})" class="accent-sky-400 w-4 h-4" />
-          <span class="text-sm ${t.done ? 'line-through text-slate-500' : 'text-slate-200'}">${t.text}</span>
-        </label>
-      `).join('');
+    function renderChain() {
+      const total = state.chain.length;
+      const done = Math.min(state.chainDone, total);
+      document.getElementById('chain-summary').textContent = `${done}/${total}`;
+
+      const curEl = document.getElementById('chain-current');
+      const upEl = document.getElementById('chain-upcoming');
+
+      if (done >= total) {
+        curEl.innerHTML = `
+          <div class="flex items-center justify-between gap-3 bg-emerald-500/10 border border-emerald-400/40 rounded-2xl p-3.5">
+            <div>
+              <div class="text-xs font-semibold text-emerald-300">Zincir Tamamlandı</div>
+              <div class="text-sm text-white">Bugünkü akşam adımları bitti.</div>
+            </div>
+            <button onclick="resetChain()" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold">Yeni Zincir</button>
+          </div>
+        `;
+        upEl.innerHTML = '';
+        return;
+      }
+
+      const activeText = state.chain[done];
+      const rest = state.chain.slice(done + 1);
+      curEl.innerHTML = `
+        <button onclick="completeChainStep()" class="w-full flex items-center justify-between gap-3 bg-slate-950/85 border border-sky-400/40 hover:border-sky-300 rounded-2xl p-3.5 text-left transition">
+          <div class="flex items-center gap-3">
+            <span class="w-5 h-5 rounded-md border-2 border-sky-400 flex items-center justify-center text-[11px] text-sky-300">${done + 1}</span>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-sky-400 font-semibold">Şu anki adım</div>
+              <div class="text-sm font-medium text-white">${activeText}</div>
+            </div>
+          </div>
+          <span class="text-xs px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-semibold shrink-0">Tamamla</span>
+        </button>
+      `;
+      upEl.innerHTML = rest.length
+        ? `<div class="pl-1">Sırada: <span class="text-slate-300">${rest[0]}</span>${rest.length > 1 ? ` (+${rest.length - 1} adım daha)` : ''}</div>`
+        : `<div class="pl-1">Bu adım sonuncusu.</div>`;
     }
 
     function renderWeeks() {
@@ -428,7 +490,7 @@
       document.getElementById('r-q').checked = !!state.rescue.q;
       document.getElementById('r-e').checked = !!state.rescue.e;
       renderFocus();
-      renderTasks();
+      renderChain();
       renderWeeks();
       renderExams();
     }
