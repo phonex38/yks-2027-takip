@@ -34,7 +34,7 @@
           <h2 class="font-semibold text-sm text-white">Akşam Akışı (Okul 08:00–15:30 • Yemek 18:00)</h2>
           <span id="daily-pct" class="text-xs text-emerald-400 font-semibold">%0</span>
         </div>
-        <p class="text-xs text-slate-400">18:30 sonrası aktif konular sıradan gelir. Süre uzarsa +1 Gün ekle; bitince sonraki konuya geç.</p>
+        <p class="text-xs text-slate-400">18:30 sonrası aktif konular kaynak sırasıyla gelir. Süre uzarsa +1 Gün ekle; bitince sonraki konuya geç.</p>
         <div id="active-queue" class="space-y-2.5 pt-1"></div>
       </div>
 
@@ -42,7 +42,7 @@
         <h3 class="font-semibold text-sm text-white">Ek Görevler</h3>
         <div id="daily-list" class="space-y-2"></div>
         <div class="flex gap-2 pt-1">
-          <input id="new-task" type="text" placeholder="Örn: 20 soru geo tekrarı..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none" />
+          <input id="new-task" type="text" placeholder="Örn: 3D VDD sayfa 24-30 soru çözümü..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none" />
           <button onclick="addTask()" class="bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium px-4 rounded-lg">Ekle</button>
         </div>
       </div>
@@ -66,7 +66,10 @@
 
     <section id="tab-topics" class="hidden space-y-3">
       <div class="card p-4 space-y-2">
-        <h2 class="font-semibold text-sm text-white">Ders Bazlı Konu Kuyruğu & Durumlar</h2>
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-semibold text-sm text-white">Kaynak Sıralı Konu Kuyruğu</h2>
+          <button id="ayt-fen-toggle" onclick="toggleAytFen()" class="text-xs px-2.5 py-1 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-300">AYT Fen: Beklemede</button>
+        </div>
         <div class="flex gap-1.5 flex-wrap" id="subject-filters"></div>
         <div id="topics-list" class="space-y-2 pt-1"></div>
       </div>
@@ -98,34 +101,71 @@
   </nav>
 
   <script>
-    const KEY = 'yks2027_coach_v2';
+    const KEY = 'yks2027_coach_v3';
     const CURRICULUM = {
-      'TYT Mat': [
-        { id: 'tm1', name: 'Temel Kavramlar & Sayılar', days: 4, slot: '18:30–19:30' },
-        { id: 'tm2', name: 'Üslü & Köklü Sayılar', days: 3, slot: '18:30–19:30' },
-        { id: 'tm3', name: 'Oran-Orantı & Problemler', days: 8, slot: '18:30–19:30' },
-        { id: 'tm4', name: 'Fonksiyonlar & Kümeler', days: 5, slot: '18:30–19:30' }
+      'TYT Mat (3D VDD)': [
+        { id: 'tm1', name: 'Temel Kavramlar', days: 4, slot: '18:30–19:30' },
+        { id: 'tm2', name: 'Sayı Basamakları', days: 2, slot: '18:30–19:30' },
+        { id: 'tm3', name: 'Bölme ve Bölünebilme', days: 2, slot: '18:30–19:30' },
+        { id: 'tm4', name: 'EBOB - EKOK', days: 2, slot: '18:30–19:30' },
+        { id: 'tm5', name: 'Rasyonel ve Ondalık Sayılar', days: 2, slot: '18:30–19:30' },
+        { id: 'tm6', name: 'Basit Eşitsizlikler', days: 2, slot: '18:30–19:30' },
+        { id: 'tm7', name: 'Mutlak Değer', days: 2, slot: '18:30–19:30' },
+        { id: 'tm8', name: 'Üslü Sayılar', days: 2, slot: '18:30–19:30' },
+        { id: 'tm9', name: 'Köklü Sayılar', days: 2, slot: '18:30–19:30' },
+        { id: 'tm10', name: 'Çarpanlara Ayırma', days: 2, slot: '18:30–19:30' },
+        { id: 'tm11', name: 'Oran - Orantı', days: 2, slot: '18:30–19:30' },
+        { id: 'tm12', name: 'Problemler', days: 8, slot: '18:30–19:30' },
+        { id: 'tm13', name: 'Kümeler & Mantık', days: 3, slot: '18:30–19:30' },
+        { id: 'tm14', name: 'Fonksiyonlar', days: 4, slot: '18:30–19:30' },
+        { id: 'tm15', name: 'Polinomlar & 2. Derece', days: 4, slot: '18:30–19:30' },
+        { id: 'tm16', name: 'Permütasyon - Kombinasyon - Olasılık', days: 5, slot: '18:30–19:30' }
       ],
-      'TYT Geo': [
-        { id: 'tg1', name: 'Doğruda & Üçgende Açılar', days: 4, slot: '19:45–20:30' },
-        { id: 'tg2', name: 'Üçgende Alan & Benzerlik', days: 5, slot: '19:45–20:30' },
-        { id: 'tg3', name: 'Çokgenler & Dörtgenler', days: 5, slot: '19:45–20:30' }
+      'TYT Fizik (BS 27 Gün)': [
+        { id: 'tfz1', name: 'Fizik Bilimine Giriş', days: 2, slot: '19:40–20:20' },
+        { id: 'tfz2', name: 'Madde ve Özellikleri', days: 3, slot: '19:40–20:20' },
+        { id: 'tfz3', name: 'Hareket ve Kuvvet', days: 4, slot: '19:40–20:20' },
+        { id: 'tfz4', name: 'İş, Güç ve Enerji', days: 3, slot: '19:40–20:20' },
+        { id: 'tfz5', name: 'Isı, Sıcaklık ve Genleşme', days: 3, slot: '19:40–20:20' },
+        { id: 'tfz6', name: 'Elektrostatik', days: 2, slot: '19:40–20:20' },
+        { id: 'tfz7', name: 'Elektrik ve Manyetizma', days: 4, slot: '19:40–20:20' },
+        { id: 'tfz8', name: 'Optik', days: 4, slot: '19:40–20:20' },
+        { id: 'tfz9', name: 'Dalgalar', days: 2, slot: '19:40–20:20' }
       ],
-      'TYT Fen': [
-        { id: 'tf1', name: 'Fizik: Madde & Hareket', days: 5, slot: '20:45–21:30' },
-        { id: 'tf2', name: 'Kimya: Atom & Periyodik Sistem', days: 4, slot: '20:45–21:30' },
-        { id: 'tf3', name: 'Biyoloji: Hücre & Canlılar', days: 5, slot: '20:45–21:30' }
+      'TYT Kimya (3D VDD)': [
+        { id: 'tk1', name: 'Kimya Bilimi', days: 2, slot: '20:30–21:10' },
+        { id: 'tk2', name: 'Atom ve Periyodik Sistem', days: 3, slot: '20:30–21:10' },
+        { id: 'tk3', name: 'Kimyasal Türler Arası Etkileşimler', days: 3, slot: '20:30–21:10' },
+        { id: 'tk4', name: 'Maddenin Halleri', days: 2, slot: '20:30–21:10' },
+        { id: 'tk5', name: 'Doğa ve Kimya', days: 1, slot: '20:30–21:10' },
+        { id: 'tk6', name: 'Kimyanın Temel Kanunları & Mol', days: 4, slot: '20:30–21:10' },
+        { id: 'tk7', name: 'Karışımlar', days: 2, slot: '20:30–21:10' },
+        { id: 'tk8', name: 'Asitler, Bazlar ve Tuzlar', days: 3, slot: '20:30–21:10' },
+        { id: 'tk9', name: 'Kimya Her Yerde', days: 1, slot: '20:30–21:10' }
       ],
-      'AYT Mat': [
-        { id: 'am1', name: 'Polinomlar & 2. Dereceden Denklem', days: 5, slot: '21:45–22:45' },
-        { id: 'am2', name: 'Trigonometri', days: 9, slot: '21:45–22:45' },
-        { id: 'am3', name: 'Logaritma & Diziler', days: 6, slot: '21:45–22:45' },
-        { id: 'am4', name: 'Limit, Türev & İntegral', days: 14, slot: '21:45–22:45' }
+      'TYT Biyoloji (BS 23 Gün)': [
+        { id: 'tb1', name: 'Yaşam Bilimi Biyoloji', days: 2, slot: '21:15–21:50' },
+        { id: 'tb2', name: 'Hücre', days: 4, slot: '21:15–21:50' },
+        { id: 'tb3', name: 'Canlıların Çeşitliliği ve Sınıflandırma', days: 4, slot: '21:15–21:50' },
+        { id: 'tb4', name: 'Hücre Bölünmeleri ve Üreme', days: 4, slot: '21:15–21:50' },
+        { id: 'tb5', name: 'Kalıtım', days: 5, slot: '21:15–21:50' },
+        { id: 'tb6', name: 'Ekoloji', days: 4, slot: '21:15–21:50' }
       ],
-      'AYT Fen': [
-        { id: 'af1', name: 'AYT Fizik: Vektörler & Kuvvet', days: 6, slot: 'Hafta Sonu' },
-        { id: 'af2', name: 'AYT Kimya: Modern Atom & Gazlar', days: 6, slot: 'Hafta Sonu' },
-        { id: 'af3', name: 'AYT Biyoloji: Sistemler', days: 8, slot: 'Hafta Sonu' }
+      'AYT Mat (345 SB)': [
+        { id: 'am1', name: 'Polinomlar', days: 3, slot: '22:00–22:50' },
+        { id: 'am2', name: '2. Dereceden Denklemler & Eşitsizlikler', days: 4, slot: '22:00–22:50' },
+        { id: 'am3', name: 'Parabol', days: 3, slot: '22:00–22:50' },
+        { id: 'am4', name: 'Trigonometri', days: 9, slot: '22:00–22:50' },
+        { id: 'am5', name: 'Logaritma', days: 4, slot: '22:00–22:50' },
+        { id: 'am6', name: 'Diziler', days: 4, slot: '22:00–22:50' },
+        { id: 'am7', name: 'Limit ve Süreklilik', days: 4, slot: '22:00–22:50' },
+        { id: 'am8', name: 'Türev', days: 6, slot: '22:00–22:50' },
+        { id: 'am9', name: 'İntegral', days: 6, slot: '22:00–22:50' }
+      ],
+      'AYT Fen (Kitap Bekleniyor)': [
+        { id: 'af1', name: 'AYT Fizik (Kaynak Eklenecek)', days: 5, slot: 'Hafta Sonu' },
+        { id: 'af2', name: 'AYT Kimya (Kaynak Eklenecek)', days: 5, slot: 'Hafta Sonu' },
+        { id: 'af3', name: 'AYT Biyoloji (Kaynak Eklenecek)', days: 6, slot: 'Hafta Sonu' }
       ]
     };
 
@@ -133,47 +173,43 @@
       const w = i + 1;
       const start = new Date('2026-12-21T00:00:00+03:00');
       start.setDate(start.getDate() + i * 7);
-      const labelDate = start.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' });
+      const date = start.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' });
       if (w <= 10) {
         return {
-          w, phase: 'F1', date: labelDate,
-          title: 'Faz 1 • TYT Temel, Problem & Geometri',
-          topics: ['Temel Kavramlar', 'Problemler', 'Üçgende Açılar/Benzerlik', 'TYT Fen Temelleri'],
-          done: false
+          w, phase: 'F1', date,
+          title: 'Faz 1 • TYT Temel, Problem & İlk Konular',
+          topics: ['3D TYT Mat Temel/Problemler', 'BS 27 Gün Fizik İlk Yarısı', '3D TYT Kimya Temel', 'BS 23 Gün Biyoloji']
         };
       }
       if (w <= 20) {
         return {
-          w, phase: 'F2', date: labelDate,
-          title: 'Faz 2 • AYT Yüklenme & TYT Branş',
-          topics: ['Trigonometri', 'Logaritma/Diziler', 'Türev & İntegral Giriş', 'AYT Fen Sistemler'],
-          done: false
+          w, phase: 'F2', date,
+          title: 'Faz 2 • TYT Bitiriş + 345 AYT Mat Yüklenme',
+          topics: ['3D TYT Mat Fonk/PKO', 'TYT Fen Tamamlama', '345 AYT Mat Trigonometri/Logaritma', 'AYT Fen Kaynak Girişi']
         };
       }
       return {
-        w, phase: 'F3', date: labelDate,
-        title: 'Faz 3 • Genel Deneme, LTI & Hata Defteri',
-        topics: ['İntegral Tamamlama', 'Haftada 3+ TYT/AYT Deneme', 'Yanlış Analizi', 'Son Tekrar'],
-        done: false
+        w, phase: 'F3', date,
+        title: 'Faz 3 • Türev-İntegral, Branş & Genel Deneme',
+        topics: ['345 AYT Mat Limit/Türev/İntegral', 'Haftada 3+ TYT/AYT Deneme', 'Hata Defteri', 'Genel Tekrar']
       };
     });
 
     const defaultState = {
+      aytFenEnabled: false,
       queues: Object.fromEntries(Object.entries(CURRICULUM).map(([sub, list]) => [
         sub,
         { index: 0, daySpent: 1, extraDays: 0, completedIds: [] }
       ])),
       stages: {},
-      extraTasks: [
-        { id: 1, text: 'Yanlış defterine bugünkü 3 soruyu yaz', done: false }
-      ],
+      extraTasks: [{ id: 1, text: 'AYT Fen kitaplarını tamamlayınca kuyruğu aç', done: false }],
       weeksDone: {},
       exams: []
     };
 
     let state = JSON.parse(localStorage.getItem(KEY) || 'null') || defaultState;
     let phaseFilter = 'ALL';
-    let subjectFilter = Object.keys(CURRICULUM)[0];
+    let subjectFilter = 'TYT Mat (3D VDD)';
 
     const save = () => localStorage.setItem(KEY, JSON.stringify(state));
 
@@ -189,6 +225,14 @@
         document.getElementById('nav-' + t).className = `py-3 ${t === tab ? 'text-sky-400 font-medium' : 'text-slate-400'}`;
       });
       render();
+    }
+
+    function toggleAytFen() {
+      state.aytFenEnabled = !state.aytFenEnabled;
+      if (!state.aytFenEnabled && subjectFilter === 'AYT Fen (Kitap Bekleniyor)') {
+        subjectFilter = 'TYT Mat (3D VDD)';
+      }
+      save(); render();
     }
 
     function addDay(sub) {
@@ -278,8 +322,12 @@
 
     const stageLabels = ['Başlanmadı', 'Konu OK', 'Soru OK', 'Tekrar OK'];
 
+    function getActiveSubjects() {
+      return Object.keys(CURRICULUM).filter(s => s !== 'AYT Fen (Kitap Bekleniyor)' || state.aytFenEnabled);
+    }
+
     function renderHome() {
-      const subs = Object.keys(CURRICULUM);
+      const subs = getActiveSubjects();
       document.getElementById('active-queue').innerHTML = subs.map(sub => {
         const list = CURRICULUM[sub];
         const q = state.queues[sub];
@@ -291,7 +339,7 @@
           <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-semibold text-sky-400">${sub} • ${cur.slot}</span>
-              <span class="text-[11px] text-slate-400">${q.completedIds.length}/${list.length} konu bitti</span>
+              <span class="text-[11px] text-slate-400">${q.completedIds.length}/${list.length} konu</span>
             </div>
             <div class="text-sm font-medium text-white">${cur.name}</div>
             <div class="text-xs text-slate-400">Tahmini: <strong class="text-slate-200">${planDays} gün</strong> (Gün ${q.daySpent}/${planDays} • Kalan ~${left} gün)${next ? ` • Sonraki: <span class="text-slate-300">${next.name}</span>` : ''}</div>
@@ -337,7 +385,9 @@
     }
 
     function renderTopics() {
-      const subs = Object.keys(CURRICULUM);
+      const btn = document.getElementById('ayt-fen-toggle');
+      btn.textContent = state.aytFenEnabled ? 'AYT Fen: Aktif' : 'AYT Fen: Beklemede';
+      const subs = getActiveSubjects();
       document.getElementById('subject-filters').innerHTML = subs.map(s => `
         <button onclick="subjectFilter='${s}';renderTopics()" class="pill ${subjectFilter === s ? 'text-sky-300 border-sky-500/60' : 'text-slate-300'}">${s}</button>
       `).join('');
