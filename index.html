@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#070a10" />
-  <title>YKS 2027 • Odak</title>
+  <title>YKS 2027 • Odak & Spor</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -37,11 +37,11 @@
     <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
       <div>
         <div class="text-[11px] uppercase tracking-wider text-sky-400/90 font-semibold" id="countdown">YKS 2027</div>
-        <div class="text-sm font-semibold text-white">Sayısal Çalışma Alanı</div>
+        <div class="text-sm font-semibold text-white">05:00–22:00 Çalışma & Spor</div>
       </div>
       <div class="flex items-center gap-1.5">
         <button onclick="toggleRescue()" id="rescue-btn" class="text-xs px-3 py-1.5 rounded-full border border-amber-400/40 bg-amber-500/10 text-amber-200 font-medium">
-          Kurtarma Modu
+          Kurtarma
         </button>
         <button onclick="exportData()" class="text-xs px-2.5 py-1.5 rounded-full border border-slate-700 bg-slate-900 text-slate-300">Yedek</button>
         <label class="text-xs px-2.5 py-1.5 rounded-full border border-slate-700 bg-slate-900 text-slate-300 cursor-pointer">
@@ -59,7 +59,7 @@
         <button onclick="toggleRescue()" class="text-xs text-slate-400">Kapat</button>
       </div>
       <p class="text-sm text-slate-200 leading-relaxed">
-        Bugün ağır plan yok. Zinciri kırmak yerine sadece <strong>15 dakika soru</strong> çöz ve <strong>3 yanlış</strong> notla.
+        Bugün ağır plan yok. 22:00 kapanışından önce sadece <strong>15 dk soru</strong> + <strong>3 yanlış</strong> notu.
       </p>
       <div class="grid grid-cols-2 gap-2 text-xs">
         <label class="flex items-center gap-2 bg-slate-950/70 border border-slate-800 rounded-xl p-3 cursor-pointer">
@@ -80,14 +80,14 @@
         </div>
 
         <div class="space-y-1">
-          <div class="text-xs text-slate-400" id="focus-meta">18:30–19:30 • Gün 1/4</div>
+          <div class="text-xs text-slate-400" id="focus-meta">18:30–22:00 • Gün 1/4</div>
           <h1 class="text-xl font-bold text-white leading-snug" id="focus-topic">Temel Kavramlar</h1>
           <p class="text-xs text-slate-400" id="focus-next">Sonraki: Sayı Basamakları</p>
         </div>
 
         <div class="flex items-center justify-between bg-slate-950/70 border border-slate-800/90 rounded-2xl px-4 py-3">
           <div>
-            <div class="text-[11px] text-slate-400">Tek Blok Kronometre</div>
+            <div class="text-[11px] text-slate-400">Tek Blok Kronometre (Hedef 22:00)</div>
             <div class="text-2xl font-mono font-semibold text-white" id="clock">00:00</div>
           </div>
           <div class="flex gap-2">
@@ -110,21 +110,35 @@
 
       <div class="panel p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-semibold text-white">Sıralı Görev Zinciri</h2>
+          <div>
+            <h2 class="text-sm font-semibold text-white">Sıralı Görev Zinciri</h2>
+            <p class="text-[11px] text-slate-400" id="chain-cycle-label">Döngü: Upper A</p>
+          </div>
           <div class="flex items-center gap-2">
             <span class="text-xs text-slate-400" id="chain-summary">0/0</span>
             <button onclick="undoChain()" class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">Geri Al</button>
           </div>
         </div>
-
         <div id="chain-current"></div>
-
         <div id="chain-upcoming" class="text-xs text-slate-400 space-y-1"></div>
-
         <div class="flex gap-2 pt-1">
-          <input id="task-input" placeholder="Zincire yeni adım ekle..." class="flex-1 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+          <input id="task-input" placeholder="Zincire ekstra adım ekle..." class="flex-1 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white outline-none" />
           <button onclick="addTask()" class="px-4 rounded-xl bg-slate-800 text-white text-sm font-medium">Ekle</button>
         </div>
+      </div>
+    </section>
+
+    <section id="tab-gym" class="hidden space-y-3">
+      <div class="panel p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-semibold text-white">2 Spor • 1 Dinlenme Döngüsü</h2>
+            <p class="text-xs text-slate-400">Spor 16:00–17:00 • Duş sadece Upper A / Upper B günlerinde</p>
+          </div>
+          <span class="text-xs text-emerald-400 font-semibold" id="gym-summary">0/4</span>
+        </div>
+        <div class="flex gap-1.5 overflow-x-auto pb-0.5" id="gym-days"></div>
+        <div id="gym-exercises" class="space-y-2"></div>
       </div>
     </section>
 
@@ -166,47 +180,88 @@
   </main>
 
   <nav class="fixed bottom-0 inset-x-0 bg-[#070a10]/90 backdrop-blur border-t border-slate-800/80">
-    <div class="max-w-xl mx-auto grid grid-cols-3 text-xs">
+    <div class="max-w-xl mx-auto grid grid-cols-4 text-xs">
       <button onclick="switchTab('focus')" id="nav-focus" class="py-3.5 text-sky-400 font-semibold">Odak</button>
+      <button onclick="switchTab('gym')" id="nav-gym" class="py-3.5 text-slate-400">Spor</button>
       <button onclick="switchTab('plan')" id="nav-plan" class="py-3.5 text-slate-400">26 Hafta</button>
       <button onclick="switchTab('exams')" id="nav-exams" class="py-3.5 text-slate-400">Deneme</button>
     </div>
   </nav>
 
   <script>
-    const KEY = 'yks2027_focus_gui_v2';
+    const KEY = 'yks2027_focus_gui_v4';
     const CURRICULUM = {
       'TYT Mat': [
-        { name: 'Temel Kavramlar (3D VDD)', days: 4, slot: '18:30–19:30' },
-        { name: 'Sayı Basamakları (3D VDD)', days: 2, slot: '18:30–19:30' },
-        { name: 'Bölme-Bölünebilme & EBOB-EKOK', days: 4, slot: '18:30–19:30' },
-        { name: 'Problemler (3D VDD)', days: 8, slot: '18:30–19:30' },
-        { name: 'Fonksiyonlar & PKO', days: 9, slot: '18:30–19:30' }
+        { name: 'Temel Kavramlar (3D VDD)', days: 4, slot: '05:00–06:30 / 18:30–22:00' },
+        { name: 'Sayı Basamakları (3D VDD)', days: 2, slot: '18:30–22:00' },
+        { name: 'Bölme-Bölünebilme & EBOB-EKOK', days: 4, slot: '18:30–22:00' },
+        { name: 'Problemler (3D VDD)', days: 8, slot: '18:30–22:00' },
+        { name: 'Fonksiyonlar & PKO', days: 9, slot: '18:30–22:00' }
       ],
       'TYT Fizik': [
-        { name: 'Fizik Bilimine Giriş (BS 27 Gün)', days: 2, slot: '19:40–20:20' },
-        { name: 'Madde, Hareket & Kuvvet', days: 7, slot: '19:40–20:20' },
-        { name: 'Enerji, Isı & Elektrik', days: 12, slot: '19:40–20:20' },
-        { name: 'Optik & Dalgalar', days: 6, slot: '19:40–20:20' }
+        { name: 'Fizik Bilimine Giriş (BS 27 Gün)', days: 2, slot: '18:30–22:00' },
+        { name: 'Madde, Hareket & Kuvvet', days: 7, slot: '18:30–22:00' },
+        { name: 'Enerji, Isı & Elektrik', days: 12, slot: '18:30–22:00' },
+        { name: 'Optik & Dalgalar', days: 6, slot: '18:30–22:00' }
       ],
       'TYT Kimya': [
-        { name: 'Kimya Bilimi & Atom (3D VDD)', days: 5, slot: '20:30–21:10' },
-        { name: 'Kimyasal Türler & Haller', days: 5, slot: '20:30–21:10' },
-        { name: 'Mol, Karışımlar & Asit-Baz', days: 9, slot: '20:30–21:10' }
+        { name: 'Kimya Bilimi & Atom (3D VDD)', days: 5, slot: '18:30–22:00' },
+        { name: 'Kimyasal Türler & Haller', days: 5, slot: '18:30–22:00' },
+        { name: 'Mol, Karışımlar & Asit-Baz', days: 9, slot: '18:30–22:00' }
       ],
       'TYT Biyoloji': [
-        { name: 'Yaşam Bilimi & Hücre (BS 23 Gün)', days: 6, slot: '21:15–21:50' },
-        { name: 'Canlılar & Bölünmeler', days: 8, slot: '21:15–21:50' },
-        { name: 'Kalıtım & Ekoloji', days: 9, slot: '21:15–21:50' }
+        { name: 'Yaşam Bilimi & Hücre (BS 23 Gün)', days: 6, slot: '18:30–22:00' },
+        { name: 'Canlılar & Bölünmeler', days: 8, slot: '18:30–22:00' },
+        { name: 'Kalıtım & Ekoloji', days: 9, slot: '18:30–22:00' }
       ],
       'AYT Mat': [
-        { name: 'Polinom, 2. Derece & Parabol (345)', days: 10, slot: '22:00–22:50' },
-        { name: 'Trigonometri (345)', days: 9, slot: '22:00–22:50' },
-        { name: 'Logaritma & Diziler (345)', days: 8, slot: '22:00–22:50' },
-        { name: 'Limit, Türev & İntegral (345)', days: 16, slot: '22:00–22:50' }
+        { name: 'Polinom, 2. Derece & Parabol (345)', days: 10, slot: '18:30–22:00' },
+        { name: 'Trigonometri (345)', days: 9, slot: '18:30–22:00' },
+        { name: 'Logaritma & Diziler (345)', days: 8, slot: '18:30–22:00' },
+        { name: 'Limit, Türev & İntegral (345)', days: 16, slot: '18:30–22:00' }
       ],
       'AYT Fen': [
         { name: 'Kaynak Bekleniyor', days: 5, slot: 'Hafta Sonu' }
+      ]
+    };
+
+    const CYCLE_ORDER = ['Upper A', 'Lower A', 'Dinlenme 1', 'Upper B', 'Lower B', 'Dinlenme 2'];
+
+    const GYM_PLAN = {
+      'Upper A': [
+        'Chest Press / Makine Göğüs • 3x8-12',
+        'Lat Pulldown / Destekli Barfiks • 3x8-12',
+        'Seated Cable Row • 3x10-12',
+        'Lateral Raise • 3x12-15',
+        'Triceps Pushdown • 2x12-15'
+      ],
+      'Lower A': [
+        'Leg Press / Goblet Squat • 3x8-12',
+        'Leg Curl • 3x10-12',
+        'Leg Extension • 3x10-12',
+        'Standing Calf Raise • 3x12-15',
+        'Plank • 3x30-45 sn'
+      ],
+      'Dinlenme 1': [
+        'Aktif dinlenme • Hafif yürüyüş / esneme',
+        'Spor yok — 18:00–18:30 yemek ve ders devam'
+      ],
+      'Upper B': [
+        'Incline Machine Press • 3x8-12',
+        'Chest-Supported Row • 3x10-12',
+        'Shoulder Press • 3x8-12',
+        'Face Pull / Rear Delt • 3x12-15',
+        'Dumbbell Curl • 2x10-15'
+      ],
+      'Lower B': [
+        'Romanian Deadlift / Hip Hinge • 3x8-10',
+        'Split Squat / Lunge • 2-3x8-10',
+        'Leg Curl • 3x10-12',
+        'Ab Crunch • 3x12-15'
+      ],
+      'Dinlenme 2': [
+        'Aktif dinlenme • Hafif yürüyüş / esneme',
+        'Spor yok — 18:00–18:30 yemek ve ders devam'
       ]
     };
 
@@ -220,36 +275,45 @@
       return { w, phase, label, title };
     });
 
-    const DEFAULT_CHAIN = [
-      '18:30 masaya otur',
-      'Aktif konunun videosunu/defterni aç',
-      'Örnek soruları çöz (blok başlat)',
-      '3 yanlış soruyu hata defterine yaz',
-      'Yarının ilk adımını zihinde kilitle'
-    ];
+    function buildChainForDay(dayName, extra = []) {
+      const isUpper = dayName === 'Upper A' || dayName === 'Upper B';
+      const isRest = dayName.startsWith('Dinlenme');
+      const steps = ['05:00 kalk / sabah odağı'];
+      if (isRest) {
+        steps.push('Dinlenme günü — 18:00–18:30 yemek');
+      } else {
+        steps.push(`16:00–17:00 ${dayName} spor`);
+        if (isUpper) steps.push('Duş (üst vücut günü)');
+        steps.push('18:00–18:30 yemek');
+      }
+      steps.push('Ders devam (22:00 kapanışa kadar)');
+      steps.push('3 yanlış soruyu hata defterine yaz');
+      return [...steps, ...extra];
+    }
 
     const initial = {
       aytFenEnabled: false,
       rescueOpen: false,
       rescue: { q: false, e: false },
       activeSub: 'TYT Mat',
+      cycleDay: 'Upper A',
+      gymChecks: {},
       queues: Object.fromEntries(Object.keys(CURRICULUM).map(k => [k, { idx: 0, day: 1, extra: 0, done: 0 }])),
-      chain: [...DEFAULT_CHAIN],
+      extraChain: [],
       chainDone: 0,
       weeks: {},
       exams: []
     };
 
     let state = JSON.parse(localStorage.getItem(KEY) || 'null') || initial;
-    if (!Array.isArray(state.chain)) {
-      state.chain = [...DEFAULT_CHAIN];
-      state.chainDone = 0;
-    }
+    if (!CYCLE_ORDER.includes(state.cycleDay)) state.cycleDay = 'Upper A';
+    if (!Array.isArray(state.extraChain)) state.extraChain = [];
     let phaseFilter = 'ALL';
     let elapsedSec = 0;
     let timer = null;
 
     const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+    const currentChain = () => buildChainForDay(state.cycleDay, state.extraChain);
 
     function updateCountdown() {
       const days = Math.max(0, Math.floor((new Date('2027-06-19T10:15:00+03:00').getTime() - Date.now()) / 86400000));
@@ -264,8 +328,7 @@
 
     function toggleBlock() {
       if (timer) {
-        clearInterval(timer);
-        timer = null;
+        clearInterval(timer); timer = null;
         document.getElementById('block-btn').textContent = 'Bloğu Başlat';
       } else {
         timer = setInterval(() => {
@@ -277,99 +340,24 @@
     }
 
     function resetBlock() {
-      clearInterval(timer);
-      timer = null;
-      elapsedSec = 0;
+      clearInterval(timer); timer = null; elapsedSec = 0;
       document.getElementById('clock').textContent = '00:00';
       document.getElementById('block-btn').textContent = 'Bloğu Başlat';
     }
 
-    function toggleRescue() {
-      state.rescueOpen = !state.rescueOpen;
-      save();
-      render();
-    }
-
-    function saveRescue() {
-      state.rescue.q = document.getElementById('r-q').checked;
-      state.rescue.e = document.getElementById('r-e').checked;
-      save();
-    }
-
-    function toggleAytFen() {
-      state.aytFenEnabled = !state.aytFenEnabled;
-      if (!state.aytFenEnabled && state.activeSub === 'AYT Fen') state.activeSub = 'TYT Mat';
-      save();
-      render();
-    }
-
-    function addDay() {
-      const q = state.queues[state.activeSub];
-      q.extra += 1;
-      q.day += 1;
-      save();
-      render();
-    }
-
-    function finishTopic() {
-      const list = CURRICULUM[state.activeSub];
-      const q = state.queues[state.activeSub];
-      q.done = Math.min(list.length, q.done + 1);
-      if (q.idx < list.length - 1) {
-        q.idx += 1;
-        q.day = 1;
-        q.extra = 0;
-      }
-      resetBlock();
-      save();
-      render();
-    }
-
-    function completeChainStep() {
-      if (state.chainDone < state.chain.length) {
-        state.chainDone += 1;
-        save();
-        renderChain();
-      }
-    }
-
-    function undoChain() {
-      if (state.chainDone > 0) {
-        state.chainDone -= 1;
-        save();
-        renderChain();
-      }
-    }
-
-    function resetChain() {
-      state.chainDone = 0;
-      save();
-      renderChain();
-    }
-
-    function addTask() {
-      const inp = document.getElementById('task-input');
-      const val = inp.value.trim();
-      if (!val) return;
-      state.chain.push(val);
-      inp.value = '';
-      save();
-      renderChain();
-    }
-
-    function setPhase(p) {
-      phaseFilter = p;
-      ['ALL', 'F1', 'F2', 'F3'].forEach(k => {
-        document.getElementById('ph-' + k).className = k === p ? 'chip text-sky-300 border-sky-400/50' : 'chip text-slate-300';
-      });
-      renderWeeks();
-    }
-
-    function toggleWeek(w) {
-      state.weeks[w] = !state.weeks[w];
-      save();
-      renderWeeks();
-    }
+    function toggleRescue() { state.rescueOpen = !state.rescueOpen; save(); render(); }
+    function saveRescue() { state.rescue.q = document.getElementById('r-q').checked; state.rescue.e = document.getElementById('r-e').checked; save(); }
+    function toggleAytFen() { state.aytFenEnabled = !state.aytFenEnabled; if (!state.aytFenEnabled && state.activeSub === 'AYT Fen') state.activeSub = 'TYT Mat'; save(); render(); }
+    function addDay() { const q = state.queues[state.activeSub]; q.extra += 1; q.day += 1; save(); render(); }
+    function finishTopic() { const list = CURRICULUM[state.activeSub]; const q = state.queues[state.activeSub]; q.done = Math.min(list.length, q.done + 1); if (q.idx < list.length - 1) { q.idx += 1; q.day = 1; q.extra = 0; } resetBlock(); save(); render(); }
+    function completeChainStep() { const ch = currentChain(); if (state.chainDone < ch.length) { state.chainDone += 1; save(); renderChain(); } }
+    function undoChain() { if (state.chainDone > 0) { state.chainDone -= 1; save(); renderChain(); } }
+    function resetChain() { state.chainDone = 0; save(); renderChain(); }
+    function addTask() { const inp = document.getElementById('task-input'); if (!inp.value.trim()) return; state.extraChain.push(inp.value.trim()); inp.value = ''; save(); renderChain(); }
+    function setCycleDay(d) { state.cycleDay = d; state.chainDone = 0; save(); render(); }
+    function toggleGymCheck(key) { state.gymChecks[key] = !state.gymChecks[key]; save(); renderGym(); }
+    function setPhase(p) { phaseFilter = p; ['ALL', 'F1', 'F2', 'F3'].forEach(k => { document.getElementById('ph-' + k).className = k === p ? 'chip text-sky-300 border-sky-400/50' : 'chip text-slate-300'; }); renderWeeks(); }
+    function toggleWeek(w) { state.weeks[w] = !state.weeks[w]; save(); renderWeeks(); }
 
     function addExam() {
       const type = document.getElementById('ex-type').value;
@@ -377,29 +365,25 @@
       const d = parseFloat(document.getElementById('ex-d').value) || 0;
       const y = parseFloat(document.getElementById('ex-y').value) || 0;
       state.exams.unshift({ id: Date.now(), type, name, net: (d - y / 4).toFixed(2) });
-      save();
-      renderExams();
+      save(); renderExams();
     }
 
     function exportData() {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-      a.download = 'yks-2027-odak-yedek.json';
+      a.download = 'yks-2027-odak-spor-yedek.json';
       a.click();
     }
 
     function importData(e) {
-      const f = e.target.files?.[0];
-      if (!f) return;
+      const f = e.target.files?.[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = () => {
-        try { state = JSON.parse(r.result); save(); render(); } catch {}
-      };
+      r.onload = () => { try { state = JSON.parse(r.result); save(); render(); } catch {} };
       r.readAsText(f);
     }
 
     function switchTab(tab) {
-      ['focus', 'plan', 'exams'].forEach(t => {
+      ['focus', 'gym', 'plan', 'exams'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         document.getElementById('nav-' + t).className = `py-3.5 ${t === tab ? 'text-sky-400 font-semibold' : 'text-slate-400'}`;
       });
@@ -407,92 +391,58 @@
 
     function renderFocus() {
       const subs = Object.keys(CURRICULUM).filter(s => s !== 'AYT Fen' || state.aytFenEnabled);
-      document.getElementById('focus-subs').innerHTML = subs.map(s => `
-        <button onclick="state.activeSub='${s}';save();renderFocus()" class="chip whitespace-nowrap ${state.activeSub === s ? 'text-sky-300 border-sky-400/60 bg-sky-500/10' : 'text-slate-300'}">${s}</button>
-      `).join('');
-      const list = CURRICULUM[state.activeSub];
-      const q = state.queues[state.activeSub];
-      const cur = list[q.idx];
-      const next = list[q.idx + 1];
-      const totalDays = cur.days + q.extra;
-      document.getElementById('focus-meta').textContent = `${cur.slot} • Gün ${q.day}/${totalDays} • ${q.done}/${list.length} bitti`;
+      document.getElementById('focus-subs').innerHTML = subs.map(s => `<button onclick="state.activeSub='${s}';save();renderFocus()" class="chip whitespace-nowrap ${state.activeSub === s ? 'text-sky-300 border-sky-400/60 bg-sky-500/10' : 'text-slate-300'}">${s}</button>`).join('');
+      const list = CURRICULUM[state.activeSub]; const q = state.queues[state.activeSub]; const cur = list[q.idx]; const next = list[q.idx + 1];
+      document.getElementById('focus-meta').textContent = `${cur.slot} • Gün ${q.day}/${cur.days + q.extra} • ${q.done}/${list.length} bitti`;
       document.getElementById('focus-topic').textContent = cur.name;
       document.getElementById('focus-next').textContent = next ? `Sonraki: ${next.name}` : 'Bu dersin kuyruğu tamamlandı';
     }
 
     function renderChain() {
-      const total = state.chain.length;
-      const done = Math.min(state.chainDone, total);
+      const ch = currentChain();
+      const total = ch.length; const done = Math.min(state.chainDone, total);
+      const isUpper = state.cycleDay === 'Upper A' || state.cycleDay === 'Upper B';
+      document.getElementById('chain-cycle-label').textContent = `Döngü: ${state.cycleDay}${isUpper ? ' • Duş var' : ' • Duş yok'}`;
       document.getElementById('chain-summary').textContent = `${done}/${total}`;
-
-      const curEl = document.getElementById('chain-current');
-      const upEl = document.getElementById('chain-upcoming');
-
+      const curEl = document.getElementById('chain-current'); const upEl = document.getElementById('chain-upcoming');
       if (done >= total) {
-        curEl.innerHTML = `
-          <div class="flex items-center justify-between gap-3 bg-emerald-500/10 border border-emerald-400/40 rounded-2xl p-3.5">
-            <div>
-              <div class="text-xs font-semibold text-emerald-300">Zincir Tamamlandı</div>
-              <div class="text-sm text-white">Bugünkü akşam adımları bitti.</div>
-            </div>
-            <button onclick="resetChain()" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold">Yeni Zincir</button>
-          </div>
-        `;
-        upEl.innerHTML = '';
-        return;
+        curEl.innerHTML = `<div class="flex items-center justify-between gap-3 bg-emerald-500/10 border border-emerald-400/40 rounded-2xl p-3.5"><div><div class="text-xs font-semibold text-emerald-300">Zincir Tamamlandı</div><div class="text-sm text-white">22:00 kapanışına hazır.</div></div><button onclick="resetChain()" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold">Yeni Zincir</button></div>`;
+        upEl.innerHTML = ''; return;
       }
+      const rest = ch.slice(done + 1);
+      curEl.innerHTML = `<button onclick="completeChainStep()" class="w-full flex items-center justify-between gap-3 bg-slate-950/85 border border-sky-400/40 rounded-2xl p-3.5 text-left"><div class="flex items-center gap-3"><span class="w-5 h-5 rounded-md border-2 border-sky-400 flex items-center justify-center text-[11px] text-sky-300">${done + 1}</span><div><div class="text-[11px] uppercase tracking-wider text-sky-400 font-semibold">Şu anki adım</div><div class="text-sm font-medium text-white">${ch[done]}</div></div></div><span class="text-xs px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-semibold shrink-0">Tamamla</span></button>`;
+      upEl.innerHTML = rest.length ? `<div class="pl-1">Sırada: <span class="text-slate-300">${rest[0]}</span>${rest.length > 1 ? ` (+${rest.length - 1} adım daha)` : ''}</div>` : '';
+    }
 
-      const activeText = state.chain[done];
-      const rest = state.chain.slice(done + 1);
-      curEl.innerHTML = `
-        <button onclick="completeChainStep()" class="w-full flex items-center justify-between gap-3 bg-slate-950/85 border border-sky-400/40 hover:border-sky-300 rounded-2xl p-3.5 text-left transition">
-          <div class="flex items-center gap-3">
-            <span class="w-5 h-5 rounded-md border-2 border-sky-400 flex items-center justify-center text-[11px] text-sky-300">${done + 1}</span>
-            <div>
-              <div class="text-[11px] uppercase tracking-wider text-sky-400 font-semibold">Şu anki adım</div>
-              <div class="text-sm font-medium text-white">${activeText}</div>
-            </div>
-          </div>
-          <span class="text-xs px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-semibold shrink-0">Tamamla</span>
-        </button>
-      `;
-      upEl.innerHTML = rest.length
-        ? `<div class="pl-1">Sırada: <span class="text-slate-300">${rest[0]}</span>${rest.length > 1 ? ` (+${rest.length - 1} adım daha)` : ''}</div>`
-        : `<div class="pl-1">Bu adım sonuncusu.</div>`;
+    function renderGym() {
+      const workDays = ['Upper A', 'Lower A', 'Upper B', 'Lower B'];
+      const completedDays = workDays.filter(d => GYM_PLAN[d].every((_, i) => state.gymChecks[`${d}-${i}`])).length;
+      document.getElementById('gym-summary').textContent = `${completedDays}/4 Antrenman`;
+      document.getElementById('gym-days').innerHTML = CYCLE_ORDER.map(d => `<button onclick="setCycleDay('${d}')" class="chip whitespace-nowrap ${state.cycleDay === d ? 'text-emerald-300 border-emerald-400/60 bg-emerald-500/10' : 'text-slate-300'}">${d}</button>`).join('');
+      const exList = GYM_PLAN[state.cycleDay];
+      document.getElementById('gym-exercises').innerHTML = exList.map((ex, i) => {
+        const k = `${state.cycleDay}-${i}`;
+        const checked = !!state.gymChecks[k];
+        return `<label class="flex items-center gap-3 bg-slate-950/60 border border-slate-800/80 rounded-xl px-3 py-2.5 cursor-pointer"><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleGymCheck('${k}')" class="accent-emerald-400 w-4 h-4" /><span class="text-sm ${checked ? 'line-through text-slate-500' : 'text-slate-200'}">${ex}</span></label>`;
+      }).join('');
     }
 
     function renderWeeks() {
       const done = Object.values(state.weeks).filter(Boolean).length;
       document.getElementById('weeks-summary').textContent = `${done}/26 Hafta`;
-      document.getElementById('weeks-list').innerHTML = WEEKS.filter(w => phaseFilter === 'ALL' || w.phase === phaseFilter).map(w => `
-        <label class="flex items-center justify-between bg-slate-950/60 border border-slate-800/80 rounded-xl px-3 py-2.5 cursor-pointer">
-          <div class="flex items-center gap-2.5">
-            <input type="checkbox" ${state.weeks[w.w] ? 'checked' : ''} onchange="toggleWeek(${w.w})" class="accent-emerald-400 w-4 h-4" />
-            <span class="text-sm ${state.weeks[w.w] ? 'line-through text-slate-500' : 'text-white'}">${w.w}. Hafta • ${w.title}</span>
-          </div>
-          <span class="text-xs text-slate-400">${w.label}</span>
-        </label>
-      `).join('');
+      document.getElementById('weeks-list').innerHTML = WEEKS.filter(w => phaseFilter === 'ALL' || w.phase === phaseFilter).map(w => `<label class="flex items-center justify-between bg-slate-950/60 border border-slate-800/80 rounded-xl px-3 py-2.5 cursor-pointer"><div class="flex items-center gap-2.5"><input type="checkbox" ${state.weeks[w.w] ? 'checked' : ''} onchange="toggleWeek(${w.w})" class="accent-emerald-400 w-4 h-4" /><span class="text-sm ${state.weeks[w.w] ? 'line-through text-slate-500' : 'text-white'}">${w.w}. Hafta • ${w.title}</span></div><span class="text-xs text-slate-400">${w.label}</span></label>`).join('');
     }
 
     function renderExams() {
       document.getElementById('ayt-fen-btn').textContent = state.aytFenEnabled ? 'AYT Fen: Aktif' : 'AYT Fen: Beklemede';
-      document.getElementById('exams-list').innerHTML = state.exams.map(e => `
-        <div class="flex items-center justify-between bg-slate-950/60 border border-slate-800/80 rounded-xl px-3 py-2 text-sm">
-          <span class="text-slate-200"><strong class="text-sky-400">${e.type}</strong> • ${e.name}</span>
-          <strong class="text-emerald-400">${e.net} Net</strong>
-        </div>
-      `).join('');
+      document.getElementById('exams-list').innerHTML = state.exams.map(e => `<div class="flex items-center justify-between bg-slate-950/60 border border-slate-800/80 rounded-xl px-3 py-2 text-sm"><span class="text-slate-200"><strong class="text-sky-400">${e.type}</strong> • ${e.name}</span><strong class="text-emerald-400">${e.net} Net</strong></div>`).join('');
     }
 
     function render() {
       document.getElementById('rescue-card').classList.toggle('hidden', !state.rescueOpen);
       document.getElementById('r-q').checked = !!state.rescue.q;
       document.getElementById('r-e').checked = !!state.rescue.e;
-      renderFocus();
-      renderChain();
-      renderWeeks();
-      renderExams();
+      renderFocus(); renderChain(); renderGym(); renderWeeks(); renderExams();
     }
 
     updateCountdown();
